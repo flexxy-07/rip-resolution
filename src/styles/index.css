@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #1B1842;
+  --color-night-deep: #120F2E;
+  --color-night-soft: #262254;
+  --color-stone: #C9C5BA;
+  --color-stone-hi: #DDD9CE;
+  --color-stone-lo: #9E998D;
+  --color-ink: #24212B;
+  --color-marigold: #FFB000;
+  --color-marigold-hi: #FFD166;
+  --color-marigold-deep: #B57600;
+  --color-rani: #E8317A;
+  --color-rani-deep: #9E1950;
+  --color-moss: #3F6B4E;
+  --color-moss-deep: #254330;
+  --color-moss-hi: #558867;
+
+  --font-display: "Grenze Gotisch", Georgia, serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-night);
+    color: var(--color-stone);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--color-night);
+    color: var(--color-stone);
+    overflow-x: hidden;
+  }
+
+  button,
+  input,
+  textarea {
+    font-family: var(--font-body);
+  }
+}
+
+/* Static film/paper grain for screenprint poster tactility — zero animation. */
+.poster-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Tactile marigold primary button with crisp physical press bevel. */
+.btn-marigold {
+  background-color: var(--color-marigold);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+  box-shadow: 0 4px 0 var(--color-marigold-deep), 0 6px 0 rgba(18, 15, 46, 0.55);
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+}
+
+.btn-marigold:hover:not(:disabled) {
+  background-color: var(--color-marigold-hi);
+}
+
+.btn-marigold:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--color-marigold-deep), 0 2px 0 rgba(18, 15, 46, 0.55);
+}
+
+.btn-marigold:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.btn-stone {
+  background-color: var(--color-stone);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+  box-shadow: 0 3px 0 var(--color-stone-lo), 0 5px 0 rgba(18, 15, 46, 0.45);
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+}
+
+.btn-stone:hover:not(:disabled) {
+  background-color: var(--color-stone-hi);
+}
+
+.btn-stone:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--color-stone-lo), 0 2px 0 rgba(18, 15, 46, 0.45);
+}
+
+.btn-ghost {
+  background-color: rgba(18, 15, 46, 0.55);
+  color: var(--color-stone);
+  border: 1.5px solid rgba(201, 197, 186, 0.34);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: rgba(38, 34, 84, 0.85);
+  border-color: var(--color-marigold);
+  color: var(--color-marigold-hi);
+}
+
+.btn-rani {
+  background-color: var(--color-rani);
+  color: #fff8f2;
+  border: 2px solid var(--color-ink);
+  box-shadow: 0 4px 0 var(--color-rani-deep), 0 6px 0 rgba(18, 15, 46, 0.5);
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+
+.btn-rani:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-rani:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--color-rani-deep), 0 2px 0 rgba(18, 15, 46, 0.5);
+}
+
+.btn-moss {
+  background-color: var(--color-moss);
+  color: #f4f1ea;
+  border: 2px solid var(--color-ink);
+  box-shadow: 0 4px 0 var(--color-moss-deep), 0 6px 0 rgba(18, 15, 46, 0.5);
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+}
+
+.btn-moss:hover:not(:disabled) {
+  background-color: var(--color-moss-hi);
+}
+
+.btn-moss:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--color-moss-deep), 0 2px 0 rgba(18, 15, 46, 0.5);
+}
+
+.btn-rani:disabled,
+.btn-moss:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+/* Engraved tablet panel for Dig form and Friend betting card. */
+.ledger-panel {
+  background-color: rgba(20, 17, 48, 0.9);
+  border: 1.5px solid rgba(201, 197, 186, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(221, 217, 206, 0.12),
+    0 18px 40px rgba(8, 6, 22, 0.45);
+}
+
+.ledger-input {
+  background-color: #131031;
+  color: var(--color-stone-hi);
+  border: 1.5px solid rgba(201, 197, 186, 0.34);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.ledger-input::placeholder {
+  color: rgba(201, 197, 186, 0.42);
+}
+
+.ledger-input:focus {
+  outline: none;
+  border-color: var(--color-marigold);
+  box-shadow: 0 0 0 2px rgba(255, 176, 0, 0.22);
+}
+
+/* Focus rings for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--color-marigold);
+  outline-offset: 2px;
+}
+
+/* Subtle serif hairline divider */
+.carved-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(201, 197, 186, 0.38) 50%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-marigold,
+  .btn-stone,
+  .btn-ghost,
+  .btn-rani,
+  .btn-moss {
+    transition: none;
+  }
+}
