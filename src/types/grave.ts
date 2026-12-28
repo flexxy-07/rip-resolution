@@ -28,6 +28,24 @@ export interface EncodedGravePayload {
   m: StartingMonday;
 }
 
+export interface TimelineBeat {
+  day: number;
+  label: string;
+}
+
+export interface GraveAutopsy {
+  plotLabel: string;
+  plotCode: string;
+  deathDayOfWeek: string;
+  timeOfDeath: string;
+  lastWords: string;
+  backupExcuse: string;
+  survivalPercentile: number;
+  doomLabel: string;
+  timeline: readonly [TimelineBeat, TimelineBeat, TimelineBeat];
+  witnessNote: string;
+}
+
 export interface Grave {
   id: string;
   seed: number;
@@ -42,6 +60,7 @@ export interface Grave {
   jitter: number;
   category: CauseCategory;
   causeOfDeath: string;
+  autopsy: GraveAutopsy;
 }
 
 export type BetChoice = 'die' | 'survive';

@@ -1,4 +1,4 @@
-import type { Grave } from '../types/grave';
+import type { CauseCategory, Grave } from '../types/grave';
 import { formatPossessive } from './deathDate';
 import { mixSeed } from './hash';
 
@@ -595,6 +595,169 @@ function drawCarvedOrnament(
   ctx.restore();
 }
 
+function drawCategoryEmblem(
+  ctx: CanvasRenderingContext2D,
+  category: CauseCategory,
+  cx: number,
+  cy: number,
+  size: number,
+): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = PALETTE.inkSoft;
+  ctx.fillStyle = PALETTE.inkSoft;
+  ctx.lineWidth = Math.max(1.6, size * 0.12);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  const r = size * 0.5;
+  switch (category) {
+    case 'gym': {
+      // Minimal chiselled barbell
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.15, 0);
+      ctx.lineTo(r * 1.15, 0);
+      ctx.stroke();
+      ctx.fillRect(-r * 1.05, -r * 0.52, r * 0.28, r * 1.04);
+      ctx.fillRect(-r * 0.72, -r * 0.36, r * 0.2, r * 0.72);
+      ctx.fillRect(r * 0.77, -r * 0.52, r * 0.28, r * 1.04);
+      ctx.fillRect(r * 0.52, -r * 0.36, r * 0.2, r * 0.72);
+      break;
+    }
+    case 'code': {
+      // Crisp < / > engraved glyph
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.55, -r * 0.42);
+      ctx.lineTo(-r * 1.05, 0);
+      ctx.lineTo(-r * 0.55, r * 0.42);
+      ctx.moveTo(r * 0.55, -r * 0.42);
+      ctx.lineTo(r * 1.05, 0);
+      ctx.lineTo(r * 0.55, r * 0.42);
+      ctx.moveTo(r * 0.16, -r * 0.55);
+      ctx.lineTo(-r * 0.16, r * 0.55);
+      ctx.stroke();
+      break;
+    }
+    case 'study': {
+      // Tiny open book
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.32);
+      ctx.quadraticCurveTo(-r * 0.55, -r * 0.52, -r * 1.0, -r * 0.28);
+      ctx.lineTo(-r * 1.0, r * 0.45);
+      ctx.quadraticCurveTo(-r * 0.55, r * 0.25, 0, r * 0.48);
+      ctx.quadraticCurveTo(r * 0.55, r * 0.25, r * 1.0, r * 0.45);
+      ctx.lineTo(r * 1.0, -r * 0.28);
+      ctx.quadraticCurveTo(r * 0.55, -r * 0.52, 0, -r * 0.32);
+      ctx.moveTo(0, -r * 0.32);
+      ctx.lineTo(0, r * 0.48);
+      ctx.stroke();
+      break;
+    }
+    case 'sleep': {
+      // Engraved crescent moon
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.62, 0.35 * Math.PI, 1.72 * Math.PI, false);
+      ctx.quadraticCurveTo(-r * 0.18, -r * 0.05, Math.cos(0.35 * Math.PI) * r * 0.62, Math.sin(0.35 * Math.PI) * r * 0.62);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(r * 0.42, -r * 0.34, r * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'money': {
+      // Engraved coin with diamond center
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.64, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.32);
+      ctx.lineTo(r * 0.28, 0);
+      ctx.lineTo(0, r * 0.32);
+      ctx.lineTo(-r * 0.28, 0);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'phone': {
+      // Tiny phone outline with diagonal crack
+      ctx.strokeRect(-r * 0.44, -r * 0.68, r * 0.88, r * 1.36);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.12, -r * 0.48);
+      ctx.lineTo(r * 0.12, -r * 0.12);
+      ctx.lineTo(-r * 0.06, r * 0.04);
+      ctx.lineTo(r * 0.16, r * 0.32);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, r * 0.5, r * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    default: {
+      // Folk four-point carved star
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.7);
+      ctx.quadraticCurveTo(0, 0, r * 0.7, 0);
+      ctx.quadraticCurveTo(0, 0, 0, r * 0.7);
+      ctx.quadraticCurveTo(0, 0, -r * 0.7, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -r * 0.7);
+      ctx.fill();
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+function drawDiya(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Soft warm ambient halo
+  const haloR = 36 * scale;
+  const glow = ctx.createRadialGradient(0, -8 * scale, 1, 0, -8 * scale, haloR);
+  glow.addColorStop(0, 'rgba(255, 209, 102, 0.58)');
+  glow.addColorStop(0.45, 'rgba(255, 176, 0, 0.2)');
+  glow.addColorStop(1, 'rgba(255, 176, 0, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, -8 * scale, haloR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Terracotta saucer bowl
+  ctx.fillStyle = '#7F471C';
+  ctx.beginPath();
+  ctx.ellipse(0, 2 * scale, 12 * scale, 5.5 * scale, 0, 0, Math.PI);
+  ctx.lineTo(-12 * scale, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#A8612A';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 12 * scale, 3.6 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Flame teardrop
+  ctx.fillStyle = PALETTE.marigold;
+  ctx.beginPath();
+  ctx.moveTo(0, -16 * scale);
+  ctx.quadraticCurveTo(7 * scale, -6 * scale, 0, 0);
+  ctx.quadraticCurveTo(-7 * scale, -6 * scale, 0, -16 * scale);
+  ctx.fill();
+
+  ctx.fillStyle = '#FFF3C4';
+  ctx.beginPath();
+  ctx.moveTo(0, -10.5 * scale);
+  ctx.quadraticCurveTo(3.4 * scale, -5 * scale, 0, -1.5 * scale);
+  ctx.quadraticCurveTo(-3.4 * scale, -5 * scale, 0, -10.5 * scale);
+  ctx.fill();
+
+  ctx.restore();
+}
+
 function drawCarvedTextContent(
   ctx: CanvasRenderingContext2D,
   grave: Grave,
@@ -603,8 +766,8 @@ function drawCarvedTextContent(
 ): void {
   const maxTextW = m.width * 0.72;
   const cx = m.cx;
-  const bodyTop = m.shoulderY + m.height * 0.055;
-  const bodyBottom = m.bottomY - m.plinthH - m.height * 0.058;
+  const bodyTop = m.shoulderY + m.height * 0.045;
+  const bodyBottom = m.bottomY - m.plinthH - m.height * 0.055;
   const bodyH = bodyBottom - bodyTop;
   const bevel = Math.max(0.9, m.width * 0.0032);
 
@@ -612,29 +775,32 @@ function drawCarvedTextContent(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // 1. Small carved "R · I · P" emblem
-  const ripSize = Math.round(m.width * 0.062);
-  let cursorY = bodyTop + ripSize * 0.6;
+  // 1. Tiny category micro-emblem + carved "R · I · P" emblem
+  const emblemSize = Math.round(m.width * 0.07);
+  drawCategoryEmblem(ctx, grave.category, cx, bodyTop + emblemSize * 0.25, emblemSize);
+
+  const ripSize = Math.round(m.width * 0.058);
+  let cursorY = bodyTop + emblemSize * 0.92 + ripSize * 0.45;
   ctx.font = `700 ${ripSize}px "Atkinson Hyperlegible", system-ui, sans-serif`;
   fillCarvedText(ctx, 'R · I · P', cx, cursorY, PALETTE.inkSoft, bevel * 0.75);
 
   // Subtle decorative divider below RIP
-  cursorY += ripSize * 0.85;
+  cursorY += ripSize * 0.8;
   drawCarvedOrnament(ctx, cx, cursorY, m.width * 0.16);
 
   // 2. Headline Name in Grenze Gotisch
   const possessive = formatPossessive(grave.input.nickname);
-  let nameSize = Math.round(m.width * 0.152);
+  let nameSize = Math.round(m.width * 0.148);
   ctx.font = `700 ${nameSize}px "Grenze Gotisch", Georgia, serif`;
-  while (ctx.measureText(possessive).width > maxTextW && nameSize > m.width * 0.078) {
+  while (ctx.measureText(possessive).width > maxTextW && nameSize > m.width * 0.076) {
     nameSize -= 2;
     ctx.font = `700 ${nameSize}px "Grenze Gotisch", Georgia, serif`;
   }
-  cursorY += bodyH * 0.055 + nameSize * 0.44;
+  cursorY += bodyH * 0.042 + nameSize * 0.44;
   fillCarvedText(ctx, possessive, cx, cursorY, PALETTE.ink, bevel);
 
   // 3. Resolution title in Atkinson Hyperlegible Bold (clean wrap, up to 3 lines)
-  let resSize = Math.round(m.width * 0.068);
+  let resSize = Math.round(m.width * 0.066);
   ctx.font = `700 ${resSize}px "Atkinson Hyperlegible", system-ui, sans-serif`;
   let resLines = wrapText(ctx, grave.input.resolution, maxTextW, 3);
   while (
@@ -646,14 +812,14 @@ function drawCarvedTextContent(
     resLines = wrapText(ctx, grave.input.resolution, maxTextW, 3);
   }
   const resLineH = resSize * 1.24;
-  cursorY += nameSize * 0.56 + resSize * 0.52;
+  cursorY += nameSize * 0.54 + resSize * 0.48;
   resLines.forEach((line, idx) => {
     fillCarvedText(ctx, line, cx, cursorY + idx * resLineH, PALETTE.ink, bevel * 0.8);
   });
   cursorY += (resLines.length - 1) * resLineH + resSize * 0.65;
 
   // Engraved rule separating the resolution from the death date
-  const ruleY = Math.max(cursorY + bodyH * 0.045, bodyTop + bodyH * 0.5);
+  const ruleY = Math.max(cursorY + bodyH * 0.038, bodyTop + bodyH * 0.515);
   drawCarvedOrnament(ctx, cx, ruleY, m.width * 0.27);
 
   // 4. Date Range — CHISELLED LETTER BY LETTER
@@ -1083,6 +1249,20 @@ function drawStoneAssembly(
   ctx.strokeStyle = 'rgba(36, 33, 43, 0.62)';
   ctx.lineWidth = Math.max(1.5, m.width * 0.005);
   ctx.strokeRect(plinthLeft, plinthY, m.plinthW, m.plinthH);
+
+  // Engraved plot catalog code centered on the plinth face
+  const plotSize = Math.max(9, Math.round(m.plinthH * 0.4));
+  ctx.font = `700 ${plotSize}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  fillCarvedText(
+    ctx,
+    `PLOT ${grave.autopsy.plotCode}  ·  ${grave.autopsy.timeOfDeath}`,
+    m.cx,
+    plinthY + m.plinthH * 0.53,
+    'rgba(36, 33, 43, 0.62)',
+    0.8,
+  );
   ctx.restore();
 
   // 4. Festive Marigold Garland draped over the crown
@@ -1148,6 +1328,17 @@ export function renderTombstonePreview(
 
   // Foreground mossy soil covering the rising seam
   drawGroundMound(ctx, w, h, horizonY, grave.seed, false);
+
+  // Warm clay diyas flanking the base once risen
+  if (frame.rise > 0.72) {
+    const diyaScale = Math.min(1.15, w / 390);
+    const diyaAlpha = Math.min(1, (frame.rise - 0.72) / 0.28);
+    ctx.save();
+    ctx.globalAlpha = diyaAlpha;
+    drawDiya(ctx, w / 2 - stoneW * 0.54, horizonY + h * 0.025, diyaScale);
+    drawDiya(ctx, w / 2 + stoneW * 0.54, horizonY + h * 0.025, diyaScale);
+    ctx.restore();
+  }
 }
 
 /**
@@ -1299,6 +1490,10 @@ export async function renderStoryPosterBlob(grave: Grave): Promise<Blob> {
   // 9. Foreground moss ground mound with fence & marigold petals
   drawGroundMound(ctx, W, H, horizonY, grave.seed, true);
 
+  // Flanking clay diyas glowing on the story poster mound
+  drawDiya(ctx, W / 2 - stoneW * 0.55, horizonY + 38, 2.35);
+  drawDiya(ctx, W / 2 + stoneW * 0.55, horizonY + 38, 2.35);
+
   // 10. Crisp Footer CTA band embedded in the moss
   ctx.save();
   ctx.textAlign = 'center';
@@ -1307,17 +1502,29 @@ export async function renderStoryPosterBlob(grave: Grave): Promise<Blob> {
   ctx.strokeStyle = 'rgba(201, 197, 186, 0.24)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(W * 0.22, H - 246);
-  ctx.lineTo(W * 0.78, H - 246);
+  ctx.moveTo(W * 0.2, H - 270);
+  ctx.lineTo(W * 0.8, H - 270);
   ctx.stroke();
 
-  ctx.font = '700 36px "Atkinson Hyperlegible", system-ui, sans-serif';
-  ctx.fillStyle = PALETTE.marigoldHi;
-  ctx.fillText('Open my link & bet if I’ll make it', W / 2, H - 178);
+  ctx.font = '700 32px "Atkinson Hyperlegible", system-ui, sans-serif';
+  ctx.fillStyle = PALETTE.stoneHi;
+  ctx.fillText(
+    `OUTLASTS ${grave.autopsy.survivalPercentile}% OF 2027 RESOLUTIONS`,
+    W / 2,
+    H - 216,
+  );
 
-  ctx.font = '400 28px "Atkinson Hyperlegible", system-ui, sans-serif';
-  ctx.fillStyle = 'rgba(226, 222, 211, 0.78)';
-  ctx.fillText(`GRAVE #${grave.id.slice(0, 8).toUpperCase()}  ·  2027 EDITION`, W / 2, H - 116);
+  ctx.font = '700 38px "Atkinson Hyperlegible", system-ui, sans-serif';
+  ctx.fillStyle = PALETTE.marigoldHi;
+  ctx.fillText('Open my link & bet if I’ll make it', W / 2, H - 156);
+
+  ctx.font = '400 26px "Atkinson Hyperlegible", system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(226, 222, 211, 0.74)';
+  ctx.fillText(
+    `${grave.autopsy.plotCode}  ·  ${grave.autopsy.timeOfDeath}  ·  GRAVE #${grave.id.slice(0, 8).toUpperCase()}`,
+    W / 2,
+    H - 96,
+  );
   ctx.restore();
 
   return new Promise<Blob>((resolve, reject) => {

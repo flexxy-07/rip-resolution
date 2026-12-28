@@ -3,6 +3,7 @@ import { BETTOR_NAME_MAX_LENGTH } from '../data/questions';
 import { useBets } from '../hooks/useBets';
 import { formatPossessive } from '../lib/deathDate';
 import type { Grave } from '../types/grave';
+import { AutopsyDossier } from './AutopsyDossier';
 import { TombstoneCanvas } from './TombstoneCanvas';
 
 interface FriendScreenProps {
@@ -13,6 +14,7 @@ interface FriendScreenProps {
 export function FriendScreen({ grave, onDigOwn }: FriendScreenProps) {
   const bets = useBets(grave.id);
   const [bettorName, setBettorName] = useState('');
+  const [replayKey, setReplayKey] = useState(0);
 
   const showBetting = bets.available && !bets.loading;
   const diePct =
@@ -24,7 +26,26 @@ export function FriendScreen({ grave, onDigOwn }: FriendScreenProps) {
 
   return (
     <section aria-label={`${possessive} tombstone`} className="space-y-4">
-      <TombstoneCanvas grave={grave} animate />
+      <div className="space-y-1.5">
+        <TombstoneCanvas
+          grave={grave}
+          animate
+          replayKey={replayKey}
+          onTap={() => setReplayKey((k) => k + 1)}
+        />
+        <div className="flex items-center justify-between px-1 text-[0.76rem] text-stone/65">
+          <span className="uppercase tracking-[0.08em]">
+            Official verdict · {grave.survivalDays} days
+          </span>
+          <button
+            type="button"
+            onClick={() => setReplayKey((k) => k + 1)}
+            className="cursor-pointer font-bold text-stone/75 underline decoration-stone/35 underline-offset-4 transition-colors hover:text-marigold-hi hover:decoration-marigold"
+          >
+            Replay reveal
+          </button>
+        </div>
+      </div>
 
       {showBetting && (
         <div className="ledger-panel space-y-4 rounded-2xl p-4 sm:p-5">
@@ -39,7 +60,6 @@ export function FriendScreen({ grave, onDigOwn }: FriendScreenProps) {
             </p>
           </div>
 
-          {/* Live split bar */}
           <div
             className="flex h-3 w-full overflow-hidden rounded-full border border-ink bg-night-deep"
             role="meter"
@@ -141,6 +161,9 @@ export function FriendScreen({ grave, onDigOwn }: FriendScreenProps) {
       >
         Dig your own
       </button>
+
+      {/* Autopsy dossier gives friends the full story even before betting */}
+      <AutopsyDossier grave={grave} />
     </section>
   );
 }

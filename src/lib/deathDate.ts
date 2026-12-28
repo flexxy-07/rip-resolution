@@ -6,6 +6,7 @@ import {
   MIN_SURVIVAL_DAYS,
   MONDAY_DELTA_MAP,
 } from '../data/questions';
+import { buildGraveAutopsy } from '../data/autopsy';
 import { detectCauseCategory, pickCauseOfDeath } from '../data/causes';
 import type { Grave, GraveInput } from '../types/grave';
 import {
@@ -72,6 +73,12 @@ export function computeGrave(rawInput: GraveInput): Grave {
 
   const category = detectCauseCategory(input.resolution);
   const causeOfDeath = pickCauseOfDeath(category, mixSeed(seed, 42));
+  const autopsy = buildGraveAutopsy({
+    seed,
+    category,
+    survivalDays,
+    deathDate,
+  });
 
   return {
     id,
@@ -87,5 +94,6 @@ export function computeGrave(rawInput: GraveInput): Grave {
     jitter,
     category,
     causeOfDeath,
+    autopsy,
   };
 }

@@ -6,6 +6,7 @@ import {
   shareGrave,
 } from '../lib/share';
 import type { Grave } from '../types/grave';
+import { AutopsyDossier } from './AutopsyDossier';
 import { TombstoneCanvas } from './TombstoneCanvas';
 
 interface GraveScreenProps {
@@ -16,6 +17,7 @@ interface GraveScreenProps {
 export function GraveScreen({ grave, onDigAnother }: GraveScreenProps) {
   const [busy, setBusy] = useState<'share' | 'download' | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [replayKey, setReplayKey] = useState(0);
 
   const handleShare = async () => {
     if (busy) return;
@@ -63,20 +65,37 @@ export function GraveScreen({ grave, onDigAnother }: GraveScreenProps) {
     setStatus(ok ? 'Bet link copied.' : 'Select the address bar to copy.');
   };
 
+  const handleCopyDare = async () => {
+    const url = buildShareUrl(grave);
+    const dare = `RIP my 2027 resolution "${grave.input.resolution}" (${grave.dateRangeLabel}, died at ${grave.autopsy.timeOfDeath}). Cause: ${grave.causeOfDeath} Bet on me: ${url}`;
+    const ok = await copyToClipboard(dare);
+    setStatus(ok ? 'Group-chat dare copied.' : 'Could not copy message.');
+  };
+
   return (
     <section aria-label="Your tombstone" className="space-y-4">
-      <TombstoneCanvas grave={grave} animate />
-
-      <div className="space-y-3 px-0.5">
-        <div className="flex items-center justify-between text-[0.82rem] text-stone/70">
+      <div className="space-y-1.5">
+        <TombstoneCanvas
+          grave={grave}
+          animate
+          replayKey={replayKey}
+          onTap={() => setReplayKey((k) => k + 1)}
+        />
+        <div className="flex items-center justify-between px-1 text-[0.76rem] text-stone/65">
           <span className="uppercase tracking-[0.08em]">
             Grave #{grave.id.slice(0, 8)}
           </span>
-          <span className="tabular-nums font-bold text-marigold-hi">
-            {grave.survivalDays} days
-          </span>
+          <button
+            type="button"
+            onClick={() => setReplayKey((k) => k + 1)}
+            className="cursor-pointer font-bold text-stone/75 underline decoration-stone/35 underline-offset-4 transition-colors hover:text-marigold-hi hover:decoration-marigold"
+          >
+            Replay reveal
+          </button>
         </div>
+      </div>
 
+      <div className="space-y-3 px-0.5">
         <button
           type="button"
           onClick={() => void handleShare()}
@@ -133,26 +152,39 @@ export function GraveScreen({ grave, onDigAnother }: GraveScreenProps) {
           </button>
         </div>
 
-        <div className="flex flex-col items-center gap-1.5 pt-0.5">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-0.5 text-[0.84rem]">
           <button
             type="button"
             onClick={() => void handleCopyLink()}
-            className="cursor-pointer text-[0.86rem] font-bold text-stone/80 underline decoration-marigold/60 underline-offset-4 transition-colors hover:text-marigold-hi"
+            className="cursor-pointer font-bold text-stone/80 underline decoration-marigold/60 underline-offset-4 transition-colors hover:text-marigold-hi"
           >
             Copy betting link
           </button>
-
-          {status && (
-            <p
-              role="status"
-              aria-live="polite"
-              className="text-center text-[0.85rem] font-bold text-marigold-hi"
-            >
-              {status}
-            </p>
-          )}
+          <span aria-hidden="true" className="text-stone/35">
+            ·
+          </span>
+          <button
+            type="button"
+            onClick={() => void handleCopyDare()}
+            className="cursor-pointer font-bold text-stone/80 underline decoration-rani/65 underline-offset-4 transition-colors hover:text-[#FF8BB8]"
+          >
+            Copy chat dare
+          </button>
         </div>
+
+        {status && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="text-center text-[0.85rem] font-bold text-marigold-hi"
+          >
+            {status}
+          </p>
+        )}
       </div>
+
+      {/* Coroner's Autopsy Dossier */}
+      <AutopsyDossier grave={grave} allowCopyExcuse />
     </section>
   );
 }

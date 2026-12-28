@@ -9,6 +9,10 @@ interface TombstoneCanvasProps {
   grave: Grave;
   /** Play the signature rise → chisel → single firework sequence on mount. */
   animate?: boolean;
+  /** Increment to replay the signature animation on demand. */
+  replayKey?: number;
+  /** Optional click handler (e.g., tap the stone to replay). */
+  onTap?: () => void;
 }
 
 const RISE_START = 0;
@@ -32,6 +36,8 @@ function phase(elapsed: number, start: number, end: number): number {
 export function TombstoneCanvas({
   grave,
   animate = true,
+  replayKey = 0,
+  onTap,
 }: TombstoneCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -105,7 +111,6 @@ export function TombstoneCanvas({
         } else {
           animationDone = true;
           rafId = null;
-          // Final crisp static render — zero animation afterward
           renderTombstonePreview(canvas, grave, {
             rise: 1,
             chisel: 1,
@@ -133,16 +138,27 @@ export function TombstoneCanvas({
       window.removeEventListener('resize', handleResize);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [grave, animate]);
+  }, [grave, animate, replayKey]);
 
-  const ariaSummary = `Tombstone for ${grave.input.nickname}’s resolution: ${grave.input.resolution}. ${grave.dateRangeLabel}. Survived ${grave.survivalDays} days. Cause of death: ${grave.causeOfDeath}`;
+  const ariaSummary = `Tombstone for ${grave.input.nickname}’s resolution: ${grave.input.resolution}. ${grave.dateRangeLabel}. Survived ${grave.survivalDays} days. Died at ${grave.autopsy.timeOfDeath}. Cause of death: ${grave.causeOfDeath}`;
 
   return (
     <div
       ref={frameRef}
-      className="relative mx-auto w-full max-w-[392px] overflow-hidden rounded-[22px]"
-      role="img"
-      aria-label={ariaSummary}
+      onClick={onTap}
+      onKeyDown={(e) => {
+        if (onTap && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onTap();
+        }
+      }}
+      role={onTap ? 'button' : 'img'}
+      tabIndex={onTap ? 0 : undefined}
+      title={onTap ? 'Tap to replay reveal' : undefined}
+      aria-label={onTap ? `${ariaSummary}. Tap to replay animation.` : ariaSummary}
+      className={`relative mx-auto w-full max-w-[392px] overflow-hidden rounded-[22px] ${
+        onTap ? 'cursor-pointer' : ''
+      }`}
     >
       <canvas
         ref={canvasRef}

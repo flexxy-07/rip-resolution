@@ -30,8 +30,8 @@ export default function App() {
           )}
         </div>
 
-        <footer className="mt-7 text-center text-[0.76rem] text-stone/50">
-          No accounts · No AI · No real money
+        <footer className="mt-7 text-center text-[0.76rem] tracking-[0.04em] text-stone/50">
+          Est. 31 Dec 2026 · Built for broken promises
         </footer>
       </main>
     </div>

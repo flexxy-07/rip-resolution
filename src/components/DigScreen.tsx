@@ -1,4 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
+import {
+  CATEGORY_META,
+  computeDoomPreview,
+  STARTER_RESOLUTIONS,
+} from '../data/autopsy';
+import { detectCauseCategory } from '../data/causes';
 import {
   DAYS_PER_WEEK_OPTIONS,
   FAILED_BEFORE_OPTIONS,
@@ -37,7 +43,7 @@ function PillGroup<T extends string>({
 }: PillGroupProps<T>) {
   return (
     <fieldset className="space-y-2">
-      <legend className="text-[0.95rem] font-bold text-stone-hi">
+      <legend className="text-[0.94rem] font-bold text-stone-hi">
         {label}
       </legend>
       <div
@@ -82,6 +88,21 @@ export function DigScreen({ onDig, notice }: DigScreenProps) {
 
   const nickLen = Array.from(nickname).length;
   const resLen = Array.from(resolution).length;
+
+  const detectedMeta = useMemo(() => {
+    if (!resolution.trim()) return null;
+    return CATEGORY_META[detectCauseCategory(resolution)];
+  }, [resolution]);
+
+  const doomPreview = useMemo(
+    () =>
+      computeDoomPreview({
+        daysPerWeek,
+        failedBefore,
+        startingMonday,
+      }),
+    [daysPerWeek, failedBefore, startingMonday],
+  );
 
   const isComplete =
     nickname.trim().length > 0 &&
@@ -131,12 +152,18 @@ export function DigScreen({ onDig, notice }: DigScreenProps) {
         noValidate
         className="ledger-panel space-y-5 rounded-2xl p-4 sm:p-5"
       >
+        {/* Stamped Certificate Header */}
+        <div className="flex items-center justify-between border-b border-stone/18 pb-2.5 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-stone/65">
+          <span>Certificate of Doom</span>
+          <span className="text-marigold">Form 2027</span>
+        </div>
+
         {/* Nickname */}
         <div className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-2">
             <label
               htmlFor="nickname"
-              className="text-[0.95rem] font-bold text-stone-hi"
+              className="text-[0.94rem] font-bold text-stone-hi"
             >
               Nickname
             </label>
@@ -159,18 +186,25 @@ export function DigScreen({ onDig, notice }: DigScreenProps) {
           />
         </div>
 
-        {/* Resolution */}
-        <div className="space-y-1.5">
+        {/* Resolution + One-tap Starters */}
+        <div className="space-y-2">
           <div className="flex items-baseline justify-between gap-2">
             <label
               htmlFor="resolution"
-              className="text-[0.95rem] font-bold text-stone-hi"
+              className="text-[0.94rem] font-bold text-stone-hi"
             >
               2027 resolution
             </label>
-            <span className="text-[0.78rem] tabular-nums text-stone/60">
-              {resLen}/{RESOLUTION_MAX_LENGTH}
-            </span>
+            <div className="flex items-center gap-2">
+              {detectedMeta && (
+                <span className="rounded bg-marigold/15 px-1.5 py-0.5 text-[0.68rem] font-bold uppercase tracking-[0.06em] text-marigold-hi">
+                  {detectedMeta.shortTag} plot
+                </span>
+              )}
+              <span className="text-[0.78rem] tabular-nums text-stone/60">
+                {resLen}/{RESOLUTION_MAX_LENGTH}
+              </span>
+            </div>
           </div>
           <textarea
             id="resolution"
@@ -184,6 +218,22 @@ export function DigScreen({ onDig, notice }: DigScreenProps) {
             placeholder="Go to the gym every morning"
             className="ledger-input min-h-[72px] w-full resize-none rounded-xl px-3.5 py-2.5 text-[1rem] leading-snug"
           />
+
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            {STARTER_RESOLUTIONS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => {
+                  setResolution(preset.text);
+                  if (error) setError(null);
+                }}
+                className="cursor-pointer rounded-full border border-stone/22 bg-night-deep/80 px-2.5 py-1 text-[0.75rem] font-bold text-stone/80 transition-colors hover:border-marigold/70 hover:text-marigold-hi"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="carved-rule" />
@@ -227,6 +277,44 @@ export function DigScreen({ onDig, notice }: DigScreenProps) {
           />
         </div>
 
+        {/* Live Doom-o-meter (never spoils exact death date) */}
+        {doomPreview && (
+          <div
+            aria-live="polite"
+            className="rounded-xl border border-stone/18 bg-night-deep/75 px-3 py-2.5"
+          >
+            <div className="flex items-center justify-between gap-2 text-[0.76rem]">
+              <span className="font-bold uppercase tracking-[0.08em] text-stone/65">
+                Quit Risk
+              </span>
+              <span
+                className={`font-bold ${
+                  doomPreview.level >= 4
+                    ? 'text-[#FF7EB2]'
+                    : doomPreview.level === 3
+                      ? 'text-marigold-hi'
+                      : 'text-[#89C49B]'
+                }`}
+              >
+                {doomPreview.label}
+              </span>
+            </div>
+            <div className="mt-1.5 grid grid-cols-4 gap-1">
+              {[1, 2, 3, 4].map((seg) => {
+                const active = seg <= doomPreview.level;
+                const color = !active
+                  ? 'bg-stone/12'
+                  : seg === 4
+                    ? 'bg-rani'
+                    : seg === 3
+                      ? 'bg-marigold'
+                      : 'bg-moss-hi';
+                return <div key={seg} className={`h-1.5 rounded-full ${color}`} />;
+              })}
+            </div>
+          </div>
+        )}
+
         {error && (
           <p
             role="alert"
@@ -236,7 +324,7 @@ export function DigScreen({ onDig, notice }: DigScreenProps) {
           </p>
         )}
 
-        <div className="pt-1">
+        <div className="pt-0.5">
           <button
             type="submit"
             disabled={!isComplete}

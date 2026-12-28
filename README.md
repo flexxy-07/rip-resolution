@@ -26,24 +26,26 @@ Type your 2027 New Year resolution, get the deterministic date you’ll quit, an
     ├── types/grave.ts           # Strict domain types
     ├── data/
     │   ├── questions.ts         # Tap questions, point deltas, length caps
-    │   └── causes.ts            # 7 excuse-only categories × 10 lines each
+    │   ├── causes.ts            # 7 excuse-only categories × 10 lines each
+    │   └── autopsy.ts           # Deterministic plot codes, time of death, timelines, doom meter
     ├── lib/
     │   ├── hash.ts              # Deterministic hash + URL-safe base64 + validation
     │   ├── deathDate.ts         # UTC survival math and grave computation
-    │   ├── tombstoneCanvas.ts   # Procedural granite stone, marigold garland, firework, PNG export
+    │   ├── tombstoneCanvas.ts   # Granite stone, category emblems, marigold garland, diyas, firework, PNG export
     │   ├── share.ts             # Web Share API with PNG download + link copy fallbacks
-    │   └── bets.ts              # Supabase client, device_id, bet read/insert, Realtime
+    │   └── bets.ts              # Lazy-loaded Supabase client, device_id, bet read/insert, Realtime
     ├── hooks/
     │   ├── useGraveRoute.ts     # Hash router (Dig / Grave / Friend)
     │   └── useBets.ts           # Live betting state with graceful hiding when offline
     ├── components/
-    │   ├── NightBackdrop.tsx    # Static New Year's night graveyard atmosphere
+    │   ├── NightBackdrop.tsx    # Illustrated static New Year's night graveyard panorama
     │   ├── BrandHeader.tsx      # Grenze Gotisch wordmark + tagline
-    │   ├── TombstoneCanvas.tsx  # Rise → chisel → single firework sequence (reduced-motion safe)
-    │   ├── DigScreen.tsx        # Screen 1: Nickname, resolution, 3 tap questions
-    │   ├── GraveScreen.tsx      # Screen 2: Tombstone, Share grave, Download, Dig another
-    │   └── FriendScreen.tsx     # Screen 3: Tombstone, betting card, Dig your own
-    └── styles/index.css         # Design tokens, grain texture, tactile buttons
+    │   ├── TombstoneCanvas.tsx  # Rise → chisel → single firework sequence (tap to replay)
+    │   ├── AutopsyDossier.tsx   # Perforated coroner's report card + decay timeline
+    │   ├── DigScreen.tsx        # Screen 1: Nickname, resolution, starter chips, doom risk meter
+    │   ├── GraveScreen.tsx      # Screen 2: Tombstone, Share grave, Download, chat dare, autopsy
+    │   └── FriendScreen.tsx     # Screen 3: Tombstone, betting card, autopsy, Dig your own
+    └── styles/index.css         # Design tokens, grain texture, tactile buttons, dossier ticket
 ```
 
 ## Local Development
